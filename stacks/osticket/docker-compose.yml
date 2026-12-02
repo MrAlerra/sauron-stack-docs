@@ -1,0 +1,39 @@
+services:
+  osticket-db:
+    image: mariadb:11.4
+    container_name: osticket-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: osticket
+      MARIADB_USER: osticket
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./db:/var/lib/mysql
+    networks: [interna]
+
+  osticket:
+    image: hlhd/osticket:latest
+    container_name: osticket
+    restart: unless-stopped
+    depends_on: [osticket-db]
+    environment:
+      DB_HOST: osticket-db
+      DB_NAME: osticket
+      DB_USER: osticket
+      DB_PASS: ${DB_PASSWORD}
+      INSTALL_SECRET: ${INSTALL_SECRET}
+      INSTALL_NAME: Soporte network4all
+      INSTALL_EMAIL: soporte@network4all.online
+      ADMIN_FIRSTNAME: Alejandro
+      ADMIN_LASTNAME: Ramos
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_USER: ostadmin
+      ADMIN_PASS: ${ADMIN_PASS}
+      TZ: Europe/Madrid
+    networks: [interna, proxy-net]   # interno 8080, sin ports
+
+networks:
+  interna:
+  proxy-net:
+    external: true

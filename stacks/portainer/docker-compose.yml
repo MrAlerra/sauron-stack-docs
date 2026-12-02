@@ -1,0 +1,18 @@
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # para gestionar el Docker de sauron
+      - portainer_data:/data
+    networks: [proxy-net]      # sin ports: solo accesible vía NPM (interno 9443)
+
+volumes:
+  portainer_data:
+
+networks:
+  proxy-net:
+    external: true

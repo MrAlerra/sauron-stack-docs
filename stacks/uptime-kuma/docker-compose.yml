@@ -1,0 +1,15 @@
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    volumes:
+      - kuma_data:/app/data
+    networks: [proxy-net]      # sin ports: solo accesible vía NPM (interno 3001)
+
+volumes:
+  kuma_data:
+
+networks:
+  proxy-net:
+    external: true

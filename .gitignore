@@ -1,2 +1,12 @@
+# Obsidian: estado de la ventana de cada usuario
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
+
+# Secretos: nunca se suben al repositorio
+.env
+**/.env
+
+# Datos de los contenedores (solo existen en el servidor)
+stacks/npm/data/
+stacks/npm/letsencrypt/
+stacks/osticket/db/
