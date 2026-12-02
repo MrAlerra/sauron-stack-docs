@@ -1,6 +1,6 @@
 # Despliegue
 
-Guía para desplegar el stack completo **desde cero** en un VPS nuevo. Siguiéndola en orden, cualquier persona del equipo debe poder dejar los cuatro servicios funcionando con HTTPS.
+Guía para desplegar el stack completo **desde cero** en un VPS nuevo. Siguiéndola en orden, cualquier persona del equipo debe poder dejar los cinco servicios funcionando con HTTPS.
 
 ## 1. Requisitos previos
 
@@ -23,6 +23,7 @@ En el panel de Nominalia, crear un registro **A** por subdominio apuntando a la 
 | ukuma.network4all.online | A | 51.77.200.125 |
 | osticket.network4all.online | A | 51.77.200.125 |
 | portainer.internet4all.es | A | 51.77.200.125 |
+| bookstack.internet4all.es | A | 51.77.200.125 |
 
 Comprobar desde cualquier equipo que resuelven bien antes de seguir:
 
@@ -69,7 +70,7 @@ cp -r sauron-stack-docs/stacks ~/stacks
 ls ~/stacks
 ```
 
-Debe mostrar `npm  osticket  portainer  uptime-kuma`.
+Debe mostrar `bookstack  npm  osticket  portainer  uptime-kuma`.
 
 ## 5. Crear la red compartida
 
@@ -163,16 +164,51 @@ docker compose down
 docker compose up -d
 ```
 
-## 10. Comprobación final
+## 10. Levantar BookStack
+
+BookStack necesita una clave de aplicación (`APP_KEY`) y el UID/GID del usuario para que los archivos de `config` sean suyos. Todo va en el `.env`:
+
+```bash
+cd ~/stacks/bookstack
+cp .env.example .env
+id -u
+id -g
+docker run -it --rm --entrypoint /bin/bash lscr.io/linuxserver/bookstack:latest appkey
+openssl rand -hex 16
+nano .env
+chmod 600 .env
+```
+
+- `PUID` y `PGID`: los números de `id -u` e `id -g` (en sauron, `1003`).
+- `APP_KEY`: la última línea del comando `appkey`, entera, empezando por `base64:`.
+- Contraseñas: una distinta de `openssl rand -hex 16` para cada variable.
+
+Validar y levantar:
+
+```bash
+docker compose config --quiet && echo "compose OK"
+docker compose up -d
+docker logs --tail 3 bookstack
+```
+
+Hay que esperar a que el log muestre `[ls.io-init] done.` (la primera vez crea las tablas y tarda alrededor de un minuto).
+
+En NPM: `bookstack.internet4all.es` → `http` / `bookstack` / `80`, con SSL.
+
+Primer acceso en `https://bookstack.internet4all.es` con `admin@admin.com` / `password`. **Cambiar inmediatamente** el correo y la contraseña en *Mi cuenta*, y poner el idioma en Español.
+
+`APP_URL` en el compose debe ser exactamente la URL pública con `https`; si no coincide, los enlaces y redirecciones de BookStack fallan.
+
+## 11. Comprobación final
 
 ```bash
 docker ps --format "table {{.Names}}\t{{.Status}}"
 ss -tlnp | grep docker-proxy
 ```
 
-Solo deben aparecer puertos de `npm` en el `ss`. Después, abrir las cuatro URL en el navegador y comprobar que todas cargan con el candado de HTTPS.
+Solo deben aparecer puertos de `npm` en el `ss`. Después, abrir las cinco URL en el navegador y comprobar que todas cargan con el candado de HTTPS.
 
-## 11. Operaciones habituales
+## 12. Operaciones habituales
 
 | Tarea | Comando (dentro de la carpeta del stack) |
 |---|---|

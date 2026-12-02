@@ -20,5 +20,6 @@
 |---|---|---|---|
 | Crear repo y vault de Obsidian con Obsidian Git | Alejandro | 2026-12-02 | Hecho |
 | Redactar README, architecture, deployment y user_manual | Alejandro | 2026-12-02 | Hecho |
-| Desplegar BookStack en sauron y publicarlo en NPM | Alejandro | | Pendiente |
+| Desplegar BookStack en sauron y publicarlo en NPM | Alejandro | 2026-12-02 | Hecho |
+| Estructurar la wiki de BookStack según el anexo | Alejandro | | Pendiente |
 | Matriz de decisión e informe de herramientas | Alejandro | | Pendiente |

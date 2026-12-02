@@ -1,0 +1,38 @@
+services:
+  bookstack-db:
+    image: mariadb:11.4
+    container_name: bookstack-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: bookstack
+      MARIADB_USER: bookstack
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./db:/var/lib/mysql
+    networks: [interna]
+
+  bookstack:
+    image: lscr.io/linuxserver/bookstack:latest
+    container_name: bookstack
+    restart: unless-stopped
+    depends_on: [bookstack-db]
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: Europe/Madrid
+      APP_URL: https://bookstack.internet4all.es
+      APP_KEY: ${APP_KEY}
+      DB_HOST: bookstack-db
+      DB_PORT: 3306
+      DB_DATABASE: bookstack
+      DB_USERNAME: bookstack
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./config:/config
+    networks: [interna, proxy-net]   # interno 80, sin ports: solo vía NPM
+
+networks:
+  interna:
+  proxy-net:
+    external: true

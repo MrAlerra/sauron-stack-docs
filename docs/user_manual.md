@@ -9,8 +9,9 @@
 | osTicket (clientes) | https://osticket.network4all.online | Usuarios que piden soporte |
 | osTicket (agentes) | https://osticket.network4all.online/scp | Equipo de soporte |
 | Portainer | https://portainer.internet4all.es | Administrador del sistema |
+| BookStack | https://bookstack.internet4all.es | Todo el equipo |
 
-Las credenciales no están en este repositorio. Las de osTicket están en el `.env` del servidor (`~/stacks/osticket/.env`); el resto se crearon en el primer acceso a cada aplicación.
+Las credenciales no están en este repositorio. Los secretos de osTicket y BookStack están en el `.env` de cada stack en el servidor; el resto se crearon en el primer acceso a cada aplicación.
 
 ## 2. Uso básico de cada servicio
 
@@ -45,6 +46,16 @@ Las credenciales no están en este repositorio. Las de osTicket están en el `.e
 - Los stacks se gestionan desde la terminal con `docker compose` (ver [despliegue](deployment.md)), así que en Portainer aparecen como *Limited* y se usa sobre todo para consultar.
 
 <!-- Captura sugerida: docs/img/portainer-containers.png -->
+
+### BookStack
+
+- **Organización:** *Estantes → Libros → Capítulos → Páginas*. Hay un estante por área del proyecto (visión general, arquitectura, operaciones e incidencias).
+- **Crear una página:** entrar en el libro → *Nueva página*. El editor puede ser visual o Markdown (menú del editor → *Cambiar a editor Markdown*).
+- **Responsable de cada página:** se indica con la etiqueta `responsable` (en la barra lateral del editor, *Etiquetas*).
+- **Historial:** en cada página, menú → *Revisiones* muestra quién cambió qué y cuándo, y permite restaurar versiones.
+- **Regla:** la wiki no copia lo que ya está en este repositorio; **enlaza** a él.
+
+<!-- Captura sugerida: docs/img/bookstack-estantes.png -->
 
 ## 3. Comandos de diagnóstico
 
@@ -99,6 +110,18 @@ docker compose up -d
 ### No se puede entrar al panel de NPM por `IP:81`
 
 **No es un error:** el puerto 81 solo escucha en `127.0.0.1` por diseño ([ADR-0002](bitacora/adr/ADR-0002-npm-punto-unico-entrada.md)). Se entra por `https://npm.network4all.online`. Si NPM no funcionara, se usa un túnel SSH: `ssh -L 8181:127.0.0.1:81 alejandro@51.77.200.125` y `http://localhost:8181`.
+
+### BookStack: el log se queda en "Waiting for DB to be available"
+
+**Causa:** `bookstack-db` no ha arrancado o la contraseña `DB_PASSWORD` no coincide.
+
+1. `docker ps --filter name=bookstack --format "table {{.Names}}\t{{.Status}}"`.
+2. `docker logs --tail 20 bookstack-db`.
+3. Igual que en osTicket, si se cambió la contraseña en el `.env` después de la instalación, hay que cambiarla también dentro de MariaDB.
+
+### BookStack: enlaces rotos, estilos que no cargan o redirección a otra URL
+
+**Causa:** `APP_URL` en el compose no coincide con la URL con la que se accede. Debe ser exactamente `https://bookstack.internet4all.es`. Tras corregirlo: `docker compose down` y `docker compose up -d`.
 
 ### Uptime Kuma no actualiza el panel en tiempo real
 

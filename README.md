@@ -12,6 +12,7 @@ Este repositorio es también un **vault de Obsidian**: se puede abrir la carpeta
 | Uptime Kuma | https://ukuma.network4all.online | Monitorización de disponibilidad de los servicios |
 | osTicket | https://osticket.network4all.online | Sistema de tickets de soporte |
 | Portainer CE | https://portainer.internet4all.es | Gestión gráfica de los contenedores Docker de sauron |
+| BookStack | https://bookstack.internet4all.es | Wiki del equipo (procedimientos, guías y enlaces a esta documentación) |
 
 Solo NPM publica puertos en el host (80 y 443, y el 81 únicamente en `127.0.0.1`). El resto de servicios no exponen puertos: solo son accesibles a través de NPM por la red Docker `proxy-net`.
 
@@ -25,6 +26,7 @@ Solo NPM publica puertos en el host (80 y 443, y el 81 únicamente en `127.0.0.1
 | Monitorización | `louislam/uptime-kuma:1` |
 | Tickets | `hlhd/osticket:latest` + `mariadb:11.4` |
 | Gestión Docker | `portainer/portainer-ce:lts` |
+| Wiki | `lscr.io/linuxserver/bookstack:latest` + `mariadb:11.4` |
 | DNS | Nominalia (`internet4all.es`, `network4all.online`) |
 | Certificados | Let's Encrypt (emitidos y renovados por NPM) |
 | Documentación | Markdown + Mermaid, Obsidian, BookStack |
@@ -54,7 +56,8 @@ sauron-stack-docs/
     ├── npm/
     ├── uptime-kuma/
     ├── osticket/             incluye .env.example (el .env real nunca se sube)
-    └── portainer/
+    ├── portainer/
+    └── bookstack/            incluye .env.example
 ```
 
 ## Autor

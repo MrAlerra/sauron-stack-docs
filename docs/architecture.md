@@ -17,9 +17,13 @@ flowchart LR
             UK["uptime-kuma<br/>:3001"]
             PT["portainer<br/>:9443"]
             OT["osticket<br/>:8080"]
+            BS["bookstack<br/>:80"]
         end
         subgraph IN["Red Docker osticket_interna"]
             DB[("osticket-db<br/>MariaDB 11.4<br/>:3306")]
+        end
+        subgraph IN2["Red Docker bookstack_interna"]
+            BDB[("bookstack-db<br/>MariaDB 11.4<br/>:3306")]
         end
         SOCK["/var/run/docker.sock"]
     end
@@ -29,7 +33,9 @@ flowchart LR
     NPM -- "ukuma.network4all.online" --> UK
     NPM -- "portainer.internet4all.es" --> PT
     NPM -- "osticket.network4all.online" --> OT
+    NPM -- "bookstack.internet4all.es" --> BS
     OT -- "SQL" --> DB
+    BS -- "SQL" --> BDB
     PT -. "gestiona Docker" .-> SOCK
 ```
 
@@ -37,7 +43,7 @@ Puntos clave del diseño:
 
 - **Un solo punto de entrada.** Solo el contenedor `npm` publica puertos en el host. Uptime Kuma, osTicket y Portainer no tienen sección `ports:`, así que no se puede llegar a ellos saltándose el proxy.
 - **Panel de NPM solo en local.** El puerto 81 (administración de NPM) está publicado en `127.0.0.1:81`. Desde internet solo se accede por `https://npm.network4all.online`, con certificado.
-- **Base de datos aislada.** `osticket-db` solo está en la red `osticket_interna`. NPM y el resto de contenedores no la ven; solo `osticket`, que está en las dos redes.
+- **Bases de datos aisladas.** `osticket-db` y `bookstack-db` están cada una en su red interna (`osticket_interna` y `bookstack_interna`). NPM y el resto de contenedores no las ven; solo su aplicación, que está en su red interna y en `proxy-net`.
 - **Resolución por nombre.** NPM reenvía a `http://osticket:8080`, `http://uptime-kuma:3001`… gracias al DNS interno de Docker en `proxy-net`. Si cambia la IP de un contenedor, no hay que tocar NPM.
 
 ## 2. Flujo de una petición
@@ -71,6 +77,8 @@ sequenceDiagram
 | osticket | hlhd/osticket:latest | 8080 | no | proxy-net, osticket_interna |
 | osticket-db | mariadb:11.4 | 3306 | no | osticket_interna |
 | portainer | portainer/portainer-ce:lts | 9443 | no | proxy-net |
+| bookstack | lscr.io/linuxserver/bookstack:latest | 80 | no | proxy-net, bookstack_interna |
+| bookstack-db | mariadb:11.4 | 3306 | no | bookstack_interna |
 
 ## 4. Publicación en NPM (proxy hosts)
 
@@ -80,6 +88,7 @@ sequenceDiagram
 | ukuma.network4all.online | http://uptime-kuma:3001 | Let's Encrypt |
 | osticket.network4all.online | http://osticket:8080 | Let's Encrypt |
 | portainer.internet4all.es | https://portainer:9443 | Let's Encrypt |
+| bookstack.internet4all.es | http://bookstack:80 | Let's Encrypt |
 
 Portainer se reenvía por **https** porque su puerto 9443 solo habla HTTPS (con un certificado autofirmado interno). NPM pone delante el certificado válido de Let's Encrypt.
 
@@ -95,6 +104,8 @@ En NPM también hay publicados otros servicios de prácticas que no forman parte
 | osticket-db | bind mount | `~/stacks/osticket/db` | `/var/lib/mysql` | Base de datos de osTicket |
 | portainer | volumen | `portainer_data` | `/data` | Configuración y usuarios de Portainer |
 | portainer | bind mount | `/var/run/docker.sock` | `/var/run/docker.sock` | Socket de Docker para poder gestionar el host |
+| bookstack | bind mount | `~/stacks/bookstack/config` | `/config` | Configuración, imágenes subidas y claves de BookStack |
+| bookstack-db | bind mount | `~/stacks/bookstack/db` | `/var/lib/mysql` | Base de datos de la wiki |
 
 ## 6. Modelo de datos de osTicket (simplificado)
 
@@ -146,7 +157,7 @@ docker exec -it osticket-db mariadb -uosticket -p osticket -e "SHOW TABLES LIKE 
 
 ## 7. Seguridad aplicada
 
-- Contraseñas y secretos de osTicket en un archivo `.env` con permisos `600`, fuera del repositorio (en el repo solo está `.env.example`).
+- Contraseñas y secretos de osTicket y BookStack en un archivo `.env` con permisos `600`, fuera del repositorio (en el repo solo está `.env.example`).
 - Todo el tráfico externo va cifrado con TLS; los certificados los renueva NPM automáticamente.
 - Portainer arranca con `no-new-privileges:true`.
 - Ver las decisiones completas en la [bitácora de ADRs](bitacora/adr/).

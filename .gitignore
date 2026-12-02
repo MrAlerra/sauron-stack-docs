@@ -10,3 +10,5 @@
 stacks/npm/data/
 stacks/npm/letsencrypt/
 stacks/osticket/db/
+stacks/bookstack/db/
+stacks/bookstack/config/
