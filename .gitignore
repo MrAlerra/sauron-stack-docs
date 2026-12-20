@@ -12,3 +12,6 @@ stacks/npm/letsencrypt/
 stacks/osticket/db/
 stacks/bookstack/db/
 stacks/bookstack/config/
+
+# Clave del plugin Local REST API (MCP de Obsidian)
+.obsidian/plugins/obsidian-local-rest-api/
